@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Портфолио Михаила Фатнева — начинающего AI-разработчика: пять учебных проектов, навыки, путь в разработке и планы.">
+  <title>Фатнев Михаил — портфолио разработчика</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-theme="light">
+  <script>
+    // Тема из localStorage применяется до отрисовки; ключ 'theme' — как на первом сайте.
+    document.documentElement.classList.add('js');
+    try {
+      var savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.body.dataset.theme = savedTheme;
+      }
+    } catch (e) { /* localStorage может быть недоступен */ }
+  </script>
+
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="logo" href="#hero">Михаил<span>.dev</span></a>
+
+      <nav class="nav" id="nav" aria-label="Основная навигация">
+        <a href="#about">Обо мне</a>
+        <a href="#skills">Навыки</a>
+        <a href="#projects">Проекты</a>
+        <a href="#journey">Мой путь</a>
+        <a href="#goals">Цели</a>
+        <a href="#contacts">Ссылки</a>
+      </nav>
+
+      <div class="header__actions">
+        <!-- Кнопка темы сохранена с первого сайта (класс .theme-toggle) -->
+        <button class="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему">🌞</button>
+        <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav">
+          <span aria-hidden="true">☰</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===== 1. Главный экран (основа первого сайта) ===== -->
+    <section class="hero" id="hero">
+      <div class="container">
+        <div class="hero-text">
+          <div class="avatar-wrap">
+            <span class="avatar-initials" aria-hidden="true">МФ</span>
+            <!-- TODO: положи рядом с index.html свой аватар photo.jpg. Если файла нет, покажутся инициалы «МФ». -->
+            <img src="photo.jpg" alt="Фатнев Михаил" class="avatar" width="200" height="200" onerror="this.style.display='none'">
+          </div>
+
+          <h1 class="name">Фатнев Михаил</h1>
+          <p class="subtitle">Начинающий AI-разработчик</p>
+          <p class="about-short">Привет! Я учусь создавать сайты и приложения с помощью ИИ и уже собрал пять учебных проектов. Это моё портфолио — от первого сайта до сервиса подбора фильмов.</p>
+
+          <!-- Кнопка «Творения» сохранена с первого сайта -->
+          <div class="hero-nav">
+            <button class="btn projects-btn" type="button">Творения</button>
+            <a class="btn btn--ghost" href="https://github.com/igoryaleksandr3-hub" target="_blank" rel="noopener noreferrer">Мой GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. Обо мне (текст с первого сайта) ===== -->
+    <section id="about" class="section">
+      <div class="container">
+        <h2>Обо мне</h2>
+        <div class="about-card card reveal">
+          <p>Недавно начал свой путь в разработке. Мне нравится писать код и придумывать, что из него создать, и видеть, как строки кода превращаются в работающий продукт. Сейчас активно изучаю вайб-кодинг, основы работы с API нейросетей и вёрстку.</p>
+          <p>В работе с искусственным интеллектом стараюсь не просто копировать готовый ответ, а понимать логику, проверять результат и дорабатывать его под свою задачу.</p>
+          <ul class="tags about-tags" aria-label="Интересы и направления">
+            <li>Веб-разработка</li>
+            <li>Python</li>
+            <li>Telegram-боты</li>
+            <li>AI-инструменты</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. Мои навыки (новый раздел по заданию) ===== -->
+    <section id="skills" class="section">
+      <div class="container">
+        <h2>Мои навыки</h2>
+        <p class="section-note reveal">Технологии и инструменты, которые я уже использовал в своих проектах. Указываю только то, с чем действительно работал.</p>
+
+        <div class="grid">
+          <article class="card skill-card reveal">
+            <span class="icon" aria-hidden="true">🌐</span>
+            <h3>Frontend</h3>
+            <ul class="tags">
+              <li>HTML5</li>
+              <li>CSS3</li>
+              <li>Адаптивная вёрстка</li>
+              <li>JavaScript</li>
+              <li>DOM и события</li>
+              <li>localStorage</li>
+              <li>JSON</li>
+            </ul>
+          </article>
+
+          <article class="card skill-card reveal">
+            <span class="icon" aria-hidden="true">🐍</span>
+            <h3>Python и данные</h3>
+            <ul class="tags">
+              <li>Python 3</li>
+              <li>Streamlit</li>
+              <li>requests</li>
+              <li>REST API</li>
+              <li>Telegram Bot API</li>
+              <li>SQLite</li>
+              <li>python-dotenv</li>
+            </ul>
+          </article>
+
+          <article class="card skill-card reveal">
+            <span class="icon" aria-hidden="true">🧰</span>
+            <h3>Инструменты</h3>
+            <ul class="tags">
+              <li>Git</li>
+              <li>GitHub</li>
+              <li>GitHub Pages</li>
+              <li>VS Code</li>
+              <li>AI-помощники в разработке</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. Мои проекты: пять карточек ===== -->
+    <section id="projects" class="section">
+      <div class="container">
+        <h2>Мои проекты</h2>
+        <p class="section-note reveal">Пять работ, которые я сделал за семестр. В каждой карточке — скриншот, описание, технологии и мой личный вклад.</p>
+
+        <!-- PRO: фильтрация проектов по категориям -->
+        <div class="filters" role="group" aria-label="Фильтр проектов по категориям">
+          <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">Все</button>
+          <button class="filter-btn" type="button" data-filter="web" aria-pressed="false">Веб</button>
+          <button class="filter-btn" type="button" data-filter="game" aria-pressed="false">Игра</button>
+          <button class="filter-btn" type="button" data-filter="python" aria-pressed="false">Python</button>
+          <button class="filter-btn" type="button" data-filter="api" aria-pressed="false">API</button>
+        </div>
+        <p class="filters-status" id="projectCount" aria-live="polite">Показано: 5 из 5</p>
+
+        <div class="projects-grid" id="projectsGrid">
+          <!-- 01. Первый сайт -->
+          <article class="project-card card reveal" data-category="web">
+            <div class="project-img">
+              <!-- TODO: старый скриншот первого сайта (screenshot.png из папки 1-my-site) положи сюда -->images/projects/project-1.png.png
+              <img src="images/projects/project-1.png" alt="Скриншот моего первого сайта «Сайт для меня»" loading="lazy" width="600" height="375">
+            </div>
+            <div class="project-info">
+              <div class="project-top">
+                <span class="badge">Веб</span>
+                <span class="project-num">01</span>
+              </div>
+              <h3>Мой первый сайт</h3>
+              <p>Первая личная страница «Сайт для меня»: главный экран с аватаром, градиентным именем, переключением темы и кнопкой «Творения». Здесь я впервые соединил HTML, CSS и JavaScript в одном проекте и добавил пасхалку — пять кликов по имени.</p>
+              <ul class="tags" aria-label="Технологии">
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>JavaScript</li>
+                <li>localStorage</li>
+                <li>AI-помощник</li>
+              </ul>
+              <div class="project-meta">
+                <p><strong>Чему научился:</strong> собирать страницу из HTML, CSS и JavaScript, переключать тему через data-theme и сохранять выбор в localStorage.</p>
+                <p><strong>Мой вклад:</strong> заменил кнопку «Мои проекты» на «Творения», дополнил описание, добавил контакты и блок «Что я хочу научиться создавать».</p>
+              </div>
+              <div class="project-links">
+                <!-- TODO: замени portofolio на настоящее имя репозитория первого сайта -->
+                <a class="btn btn--small" href="https://github.com/igoryaleksandr3-hub/portfolio" target="_blank" rel="noopener noreferrer">Код на GitHub</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02. Браузерная игра -->
+          <article class="project-card card reveal" data-category="game">
+            <div class="project-img">
+              <img src="images/projects/project-2.png" alt="Скриншот браузерной игры" loading="lazy" width="600" height="375">
+            </div>
+            <div class="project-info">
+              <div class="project-top">
+                <span class="badge">Игра</span>
+                <span class="project-num">02</span>
+              </div>
+              <!-- TODO: если у игры есть название — замени заголовок -->
+              <h3>Flappy Bird+ Deluxe</h3>
+                <p>Браузерная игра на JavaScript и Canvas API: птица прыгает и пикирует, проходит трубы, собирает монеты, переживает случайные события и постепенно ускоряется. Рекорд сохраняется в localStorage.</p>
+              <ul class="tags" aria-label="Технологии">
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>JavaScript</li>
+                <li>События</li>
+              </ul>
+              <div class="project-meta">
+                <p><strong>Чему научился:</strong> разбивать логику на функции и обрабатывать клики и другие события пользователя.</p>
+                <!-- TODO: впиши реальные правила игры и свои доработки -->
+               <p><strong>Мой вклад:</strong> добавил монеты, случайные события, рост сложности, смену палитры и сохранение рекорда.</p>
+              </div>
+              <div class="project-links">
+                <a class="btn btn--small" href="https://github.com/igoryaleksandr3-hub/portfolio/tree/main/projects/flappy-bird" target="_blank" rel="noopener noreferrer">Код</a>
+                <a class="btn btn--small btn--ghost" href="https://igoryaleksandr3-hub.github.io/portfolio/projects/flappy-bird/" target="_blank" rel="noopener noreferrer">Играть</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03. Habit RPG -->
+          <article class="project-card card reveal" data-category="web">
+            <div class="project-img">
+              <img src="images/projects/project-3.png" alt="Скриншот Habit RPG" loading="lazy" width="600" height="375">
+            </div>
+            <div class="project-info">
+              <div class="project-top">
+                <span class="badge">Веб</span>
+                <span class="project-num">03</span>
+              </div>
+              <h3>Habit RPG</h3>
+              <p>Трекер привычек в стиле RPG: за выполненные привычки начисляется опыт, растут уровень и шкала прогресса. В приложении есть дерево навыков, ежедневные, еженедельные и ежемесячные задания, а также настройки. Прогресс хранится в localStorage и сохраняется после перезагрузки страницы.</p>
+              <ul class="tags" aria-label="Технологии">
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>JavaScript</li>
+                <li>JSON</li>
+                <li>localStorage</li>
+              </ul>
+              <div class="project-meta">
+                <p><strong>Чему научился:</strong> сохранять данные в браузере, работать с JSON и строить игровую механику с уровнями и наградами.</p>
+                <!-- TODO: сверь формулировку со своей работой -->
+                <p><strong>Мой вклад:</strong> развил трекер до RPG с навыками и квестами, проверил сохранение прогресса и поправил интерфейс.</p>
+              </div>
+              <div class="project-links">
+                <a class="btn btn--small" href="https://github.com/igoryaleksandr3-hub/portfolio/blob/main/projects/habit-rpg/index.html" target="_blank" rel="noopener noreferrer">Код</a>
+                <!-- Скопируй habit-rpg.html в папку projects/ рядом с index.html -->
+                <a class="btn btn--small btn--ghost" href="https://igoryaleksandr3-hub.github.io/portfolio/projects/habit-rpg/" target="_blank" rel="noopener noreferrer">Демо</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 04. Telegram Smart Tasks -->
+<article class="project-card card reveal" data-category="api">
+  <div class="project-img">
+    <img src="images/projects/project-4.png" alt="Скриншот веб-интерфейса Smart Tracker" loading="lazy" width="600" height="375">
+  </div>
+  <div class="project-info">
+    <div class="project-top">
+      <span class="badge">API</span>
+      <span class="project-num">04</span>
+    </div>
+    <h3>Telegram Smart Tasks</h3>
+    <p>Трекер привычек с веб-интерфейсом и Telegram-ботом. Пользователь добавляет привычки, отмечает выполнение, видит статистику за 7 дней и серию 🔥 Streak. Данные хранятся в Google Sheets, интерфейс работает на Google Apps Script, а команды и уведомления — через Telegram Bot API.</p>
+    <ul class="tags" aria-label="Технологии">
+      <li>Google Apps Script</li>
+      <li>Google Sheets</li>
+      <li>HTML</li>
+      <li>CSS</li>
+      <li>JavaScript</li>
+      <li>Telegram Bot API</li>
+      <li>JSON</li>
+    </ul>
+    <div class="project-meta">
+      <p><strong>Чему научился:</strong> работать с Google Apps Script и Google Sheets, обрабатывать команды Telegram-бота, хранить токен в Script Properties и считать статистику по датам.</p>
+      <p><strong>Мой вклад:</strong> добавил статистику за 7 дней, подсчёт 🔥 Streak и удаление привычек; проверил веб-интерфейс и команды бота.</p>
+    </div>
+    <p class="project-note">Бот работает через Google Apps Script; код и ссылка на Web App доступны ниже.</p>
+    <div class="project-links">
+      <a class="btn btn--small" href="https://github.com/igoryaleksandr3-hub/portfolio/tree/main/projects/telegram-smart-tasks" target="_blank" rel="noopener noreferrer">Код</a>
+      <a class="btn btn--small btn--ghost" href="https://script.google.com/macros/s/AKfycbxmPFAlUnDG5sL-E-o5ihS4-Pd3nK0pkgQSzbvdLZlOIM7Ju0EkrDYeMxWqugogKV7e2A/exec" target="_blank" rel="noopener noreferrer">Открыть Web App</a>
+    </div>
+  </div>
+</article>
+
+          <!-- 05. MovieMatch -->
+          <article class="project-card card reveal" data-category="python">
+            <div class="project-img">
+              <img src="images/projects/project-5.png" alt="Скриншот интерфейса MovieMatch" loading="lazy" width="600" height="375">
+            </div>
+            <div class="project-info">
+              <div class="project-top">
+                <span class="badge">Python</span>
+                <span class="project-num">05</span>
+              </div>
+              <h3>MovieMatch</h3>
+              <p>Streamlit-приложение, которое подбирает фильмы по настроению и компании через TMDB API. Пользователь выбирает жанры, минимальный рейтинг, год, длительность и язык, а MovieMatch запрашивает реальные фильмы, сортирует их и показывает постеры, рейтинг, описание и трейлер. Есть режим «Удиви меня» со случайными фильтрами.</p>
+              <ul class="tags" aria-label="Технологии">
+                <li>Python</li>
+                <li>Streamlit</li>
+                <li>requests</li>
+                <li>REST API</li>
+                <li>JSON</li>
+                <li>python-dotenv</li>
+              </ul>
+              <div class="project-meta">
+                <p><strong>Чему научился:</strong> отправлять запросы к внешнему API, разбирать JSON, скрывать токен в .env и обрабатывать ошибки сети.</p>
+                <!-- TODO: сверь со своим вкладом; не упоминай то, чего не делал -->
+                <p><strong>Мой вклад:</strong> доработал фильтры и сортировку, проверил обработку ошибок и режим «Удиви меня».</p>
+              </div>
+              <p class="project-note">Приложение на Streamlit не запускается на GitHub Pages — код и инструкция запуска есть в репозитории.</p>
+              <div class="project-links">
+                <a class="btn btn--small" href="https://github.com/igoryaleksandr3-hub/portfolio/tree/main/projects/moviematch" target="_blank" rel="noopener noreferrer">Код</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5. Мой путь ===== -->
+    <section id="journey" class="section">
+      <div class="container">
+        <h2>Мой путь</h2>
+        <p class="section-note reveal">За семестр я прошёл путь от первой страницы до проектов с API и базами данных.</p>
+
+        <ol class="timeline">
+          <li class="timeline-item reveal">
+            <span class="timeline-marker" aria-hidden="true"></span>
+            <div class="timeline-content card">
+              <span class="timeline-step">Шаг 1 · Начало</span>
+              <h3>Первый сайт «Сайт для меня»</h3>
+              <p>Познакомился с HTML, CSS и JavaScript, собрал личную страницу с переключением темы, кнопкой «Творения» и пасхалкой на имени.</p>
+            </div>
+          </li>
+
+          <li class="timeline-item reveal">
+            <span class="timeline-marker" aria-hidden="true"></span>
+            <div class="timeline-content card">
+              <span class="timeline-step">Шаг 2 · Логика</span>
+              <h3>Браузерная игра</h3>
+              <p>Научился разбивать программу на функции и обрабатывать события пользователя: клики, нажатия клавиш и ходы игры.</p>
+            </div>
+          </li>
+
+          <li class="timeline-item reveal">
+            <span class="timeline-marker" aria-hidden="true"></span>
+            <div class="timeline-content card">
+              <span class="timeline-step">Шаг 3 · Данные</span>
+              <h3>Habit RPG и сохранение прогресса</h3>
+              <p>Освоил JSON и localStorage, добавил уровни, дерево навыков и задания. Прогресс больше не пропадает после перезагрузки.</p>
+            </div>
+          </li>
+
+          <li class="timeline-item reveal">
+            <span class="timeline-marker" aria-hidden="true"></span>
+            <div class="timeline-content card">
+              <span class="timeline-step">Шаг 4 · Python и API</span>
+              <h3>Telegram Smart Tasks</h3>
+              <p>Перешёл от страницы в браузере к боту: научился обрабатывать команды, работать с Telegram Bot API и хранить данные в базе.</p>
+            </div>
+          </li>
+
+          <li class="timeline-item reveal">
+            <span class="timeline-marker" aria-hidden="true"></span>
+            <div class="timeline-content card">
+              <span class="timeline-step">Шаг 5 · Внешние данные</span>
+              <h3>MovieMatch</h3>
+              <p>Научился получать реальные данные из TMDB API, разбирать JSON, фильтровать и сортировать фильмы, а также безопасно хранить токен в .env.</p>
+            </div>
+          </li>
+
+          <li class="timeline-item reveal">
+            <span class="timeline-marker" aria-hidden="true"></span>
+            <div class="timeline-content card">
+              <span class="timeline-step">Шаг 6 · Портфолио</span>
+              <h3>Portfolio 2.0</h3>
+              <p>Собрал все проекты в один адаптивный сайт, опубликовал его на GitHub Pages, оформил README и записал видеопрезентацию.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== 6. Мои следующие цели (карточки с первого сайта) ===== -->
+    <section id="goals" class="section">
+      <div class="container">
+        <p class="eyebrow">Мои следующие цели</p>
+        <h2>Что я хочу научиться создавать</h2>
+        <p class="section-note reveal">Эти направления я хочу развивать дальше и превратить в новые проекты.</p>
+
+        <div class="grid">
+          <article class="card goal-card reveal">
+            <span class="icon" aria-hidden="true">🌐</span>
+            <h3>Сайты</h3>
+            <p>Изучаю вёрстку, чтобы делать удобные интерфейсы без конструкторов.</p>
+          </article>
+
+          <article class="card goal-card reveal">
+            <span class="icon" aria-hidden="true">🤖</span>
+            <h3>Telegram-боты</h3>
+            <p>Хочу научиться делать ботов, которые будут помогать людям автоматизировать рутину.</p>
+          </article>
+
+          <article class="card goal-card reveal">
+            <span class="icon" aria-hidden="true">🧠</span>
+            <h3>Разработки</h3>
+            <p>Хочу создавать чат-ботов и нейросети для генерации контента.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="ai" class="section">
+  <div class="container">
+    <p class="eyebrow">Мой подход</p>
+    <h2>Как я использую AI</h2>
+    <p class="section-note reveal">AI помогает мне учиться быстрее, но итоговые решения я проверяю и дорабатываю сам.</p>
+
+    <div class="grid">
+      <article class="card goal-card reveal">
+        <span class="icon" aria-hidden="true">💡</span>
+        <h3>Идеи и структура</h3>
+        <p>С помощью AI продумываю структуру страниц, тексты и возможные улучшения.</p>
+      </article>
+
+      <article class="card goal-card reveal">
+        <span class="icon" aria-hidden="true">🧪</span>
+        <h3>Проверка кода</h3>
+        <p>Проверяю подсказки AI в браузере, исправляю ошибки и тестирую результат.</p>
+      </article>
+
+      <article class="card goal-card reveal">
+        <span class="icon" aria-hidden="true">✍️</span>
+        <h3>Ручная доработка</h3>
+        <p>Переписываю тексты под свои проекты и меняю код под свои задачи.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+    <!-- ===== 7. Мои ссылки (телефон и личные данные убраны) ===== -->
+    <section id="contacts" class="section">
+      <div class="container">
+        <h2>Мои ссылки</h2>
+        <p class="section-note reveal">Только безопасные профессиональные ссылки — без телефона и личных данных.</p>
+
+        <div class="contacts">
+          <a href="https://github.com/igoryaleksandr3-hub" target="_blank" rel="noopener noreferrer" class="contact-link card reveal">
+            <span class="contact-icon" aria-hidden="true">💻</span>
+            <span class="contact-text">
+              <strong>GitHub</strong>
+              <span>github.com/igoryaleksandr3-hub</span>
+            </span>
+          </a>
+
+          <a href="https://t.me/Mihail_fatnev" target="_blank" rel="noopener noreferrer" class="contact-link card reveal">
+            <span class="contact-icon" aria-hidden="true">✈️</span>
+            <span class="contact-text">
+              <strong>Telegram</strong>
+              <span>@Mihail_fatnev</span>
+            </span>
+          </a>
+        </div>
+
+        <p class="contacts-note reveal">
+          Сайт опубликован на GitHub Pages:
+          <!-- TODO: замени REPO на имя репозитория с портфолио -->
+          <a href="https://igoryaleksandr3-hub.github.io/portfolio/">igoryaleksandr3-hub.github.io/portfolio</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> Фатнев Михаил. Портфолио начинающего AI-разработчика.</p>
+      <a href="#top">Наверх ↑</a>
+    </div>
+  </footer>
+  <button class="to-top" id="toTop" type="button" aria-label="Наверх" title="Наверх">↑</button>
+</body>
+</html>

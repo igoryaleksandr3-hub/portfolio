@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flappy Bird+ Deluxe</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #eeeeee;
+      user-select: none;
+    }
+
+    h1 { margin-bottom: 5px; }
+
+    canvas {
+      display: block;
+      margin: 15px auto;
+      background: #87ceeb;
+      border: 2px solid #222222;
+      max-width: 95vw;
+      height: auto;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Flappy Bird+ Deluxe</h1>
+  <p>Space / ↑ — прыжок, ↓ — пикировать. Enter — рестарт. Клик по полю — прыжок.</p>
+
+  <canvas id="game" width="600" height="400"></canvas>
+
+  <button id="restartButton">Начать заново</button>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const restartButton = document.getElementById("restartButton");
+
+    // -------- Константы физики --------
+    const GRAVITY = 0.35;
+    const JUMP_POWER = -6;
+    const MAX_FALL_SPEED = 8;
+    const DIVE_ACCEL = 0.6;
+
+    // -------- Птица --------
+    const bird = {
+      x: 80,
+      y: 180,
+      width: 30,
+      height: 25,
+      velocityY: 0
+    };
+
+    // -------- Игровое состояние --------
+    let pipes = [];
+    let coins = [];
+    let score = 0;
+    let bestScore = Number(localStorage.getItem("flappyBest") || 0);
+    let gameOver = false;
+    let frameCounter = 0;
+    let gameSpeed = 3;
+    let difficultyLevel = 1;
+    let difficultyTimer = 0;
+
+    // -------- Фоновые слои --------
+    let farLayer = [];
+    let midLayer = [];
+    let nearLayer = [];
+    let clouds = [];
+    let stars = [];
+
+    // -------- Активное событие --------
+    let activeEvent = null;       // { type, timeLeft, duration, data }
+    let eventCooldown = 6;        // секунд до следующего события
+    let rainDrops = [];           // капли для дождя
+
+    // -------- Определения событий --------
+    const EVENTS = [
+      {
+        type: "rain",
+        name: "Дождь",
+        icon: "🌧️",
+        duration: 5,
+        color: "#4a90d9",
+        start: () => { rainDrops = []; },
+        apply: (dt) => {
+          // Капли падают, обновляем массив
+          if (frameCounter % 3 === 0) {
+            rainDrops.push({
+              x: Math.random() * canvas.width,
+              y: -10,
+              speed: 4 + Math.random() * 3
+            });
+          }
+          for (let i = rainDrops.length - 1; i >= 0; i--) {
+            const d = rainDrops[i];
+            d.y += d.speed;
+            d.x -= gameSpeed * 0.3;
+            if (d.y > canvas.height) rainDrops.splice(i, 1);
+          }
+          // Лёгкий снос птицы вниз
+          bird.velocityY += 0.15;
+        },
+        drawOverlay: () => {
+          ctx.strokeStyle = "rgba(120, 170, 255, 0.7)";
+          ctx.lineWidth = 1.5;
+          for (const d of rainDrops) {
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x - 2, d.y + 8);
+            ctx.stroke();
+          }
+        }
+      },
+      {
+        type: "speed",
+        name: "Ускорение",
+        icon: "⚡",
+        duration: 4,
+        color: "#f59e0b",
+        speedMultiplier: 1.6,
+        drawOverlay: () => {
+          // Жёлтая вспышка по краям
+          const grad = ctx.createRadialGradient(
+            canvas.width / 2, canvas.height / 2, 100,
+            canvas.width / 2, canvas.height / 2, 400
+          );
+          grad.addColorStop(0, "rgba(245, 158, 11, 0)");
+          grad.addColorStop(1, "rgba(245, 158, 11, 0.25)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      },
+      {
+        type: "goldRush",
+        name: "Золотая лихорадка",
+        icon: "💰",
+        duration: 6,
+        color: "#ffcc00",
+        coinBonus: 5,
+        coinSpawnRate: 3,   // каждая 3-я труба получает доп. монеты
+        drawOverlay: () => {
+          ctx.fillStyle = "rgba(255, 204, 0, 0.08)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      },
+      {
+        type: "wind",
+        name: "Ветер",
+        icon: "🌀",
+        duration: 5,
+        color: "#9ca3af",
+        start: () => {
+          activeEvent.data = { direction: Math.random() < 0.5 ? -1 : 1 };
+        },
+        apply: () => {
+          bird.velocityY += activeEvent.data.direction * 0.35;
+        },
+        drawOverlay: () => {
+          // Горизонтальные линии-ветерки
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 8; i++) {
+            const y = 40 + i * 45 + Math.sin(frameCounter * 0.1 + i) * 10;
+            const x = (frameCounter * 4 + i * 80) % (canvas.width + 100) - 50;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + 40, y);
+            ctx.stroke();
+          }
+        }
+      },
+      {
+        type: "slow",
+        name: "Замедление",
+        icon: "🐢",
+        duration: 4,
+        color: "#22d3ee",
+        speedMultiplier: 0.6,
+        drawOverlay: () => {
+          ctx.fillStyle = "rgba(34, 211, 238, 0.1)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      },
+      {
+        type: "double",
+        name: "Бонус x2",
+        icon: "💎",
+        duration: 8,
+        color: "#a855f7",
+        scoreMultiplier: 2,
+        drawOverlay: () => {
+          ctx.fillStyle = "rgba(168, 85, 247, 0.08)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+    ];
+
+    // -------- Клавиши --------
+    const keys = { down: false };
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === " " || event.key === "ArrowUp") {
+        if (!gameOver) bird.velocityY = JUMP_POWER;
+        event.preventDefault();
+      }
+      if (event.key === "ArrowDown") {
+        keys.down = true;
+        event.preventDefault();
+      }
+      if (event.key === "Enter" && gameOver) {
+        resetGame();
+      }
+    });
+
+    document.addEventListener("keyup", function (event) {
+      if (event.key === "ArrowDown") keys.down = false;
+    });
+
+    canvas.addEventListener("click", () => {
+      if (!gameOver) bird.velocityY = JUMP_POWER;
+    });
+
+    restartButton.addEventListener("click", resetGame);
+
+    // -------- Интерполяция цветов --------
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function lerpColor(c1, c2, t) {
+      return [
+        Math.round(lerp(c1[0], c2[0], t)),
+        Math.round(lerp(c1[1], c2[1], t)),
+        Math.round(lerp(c1[2], c2[2], t))
+      ];
+    }
+
+    function rgb(c) { return `rgb(${c[0]}, ${c[1]}, ${c[2]})`; }
+
+    // -------- Фазы дня --------
+    const phases = [
+      { name: "Утро",    sky: [255, 214, 165], ground: [194, 162, 90],  mountains: [138, 155, 181], hills: [74, 124, 89],  bushes: [46, 155, 67],  stars: 0.0, sunY: 90,  sunColor: [255, 217, 61] },
+      { name: "День",    sky: [135, 206, 235], ground: [194, 162, 90],  mountains: [138, 155, 181], hills: [74, 124, 89],  bushes: [46, 155, 67],  stars: 0.0, sunY: 70,  sunColor: [255, 217, 61] },
+      { name: "Закат",   sky: [255, 140, 105], ground: [139, 90, 43],   mountains: [120, 100, 130], hills: [90, 60, 70],   bushes: [60, 40, 50],   stars: 0.3, sunY: 160, sunColor: [255, 107, 53] },
+      { name: "Ночь",    sky: [11, 26, 58],    ground: [42, 42, 42],    mountains: [42, 53, 80],    hills: [30, 58, 42],   bushes: [20, 38, 26],   stars: 1.0, sunY: 70,  sunColor: [245, 245, 220] },
+      { name: "Рассвет", sky: [255, 179, 198], ground: [194, 162, 90],  mountains: [160, 140, 160], hills: [90, 120, 100], bushes: [60, 130, 80],  stars: 0.5, sunY: 120, sunColor: [255, 200, 150] }
+    ];
+
+    const PHASE_CHANGE_SCORE = 10;
+
+    function getCurrentPalette() {
+      const total = score / PHASE_CHANGE_SCORE;
+      const i = Math.floor(total) % phases.length;
+      const next = (i + 1) % phases.length;
+      const t = total - Math.floor(total);
+      const blend = t < 0.8 ? 0 : (t - 0.8) / 0.2;
+
+      const a = phases[i];
+      const b = phases[next];
+
+      return {
+        name: blend > 0.5 ? b.name : a.name,
+        sky: lerpColor(a.sky, b.sky, blend),
+        ground: lerpColor(a.ground, b.ground, blend),
+        mountains: lerpColor(a.mountains, b.mountains, blend),
+        hills: lerpColor(a.hills, b.hills, blend),
+        bushes: lerpColor(a.bushes, b.bushes, blend),
+        stars: lerp(a.stars, b.stars, blend),
+        sunY: lerp(a.sunY, b.sunY, blend),
+        sunColor: lerpColor(a.sunColor, b.sunColor, blend)
+      };
+    }
+
+    // -------- Создание трубы + монеток --------
+    function createPipe(startX) {
+      const gapHeight = Math.max(90, 140 - difficultyLevel * 5);
+      const gapY = 60 + Math.random() * (canvas.height - gapHeight - 120);
+
+      pipes.push({
+        x: startX,
+        width: 60,
+        gapY: gapY,
+        gapHeight: gapHeight,
+        passed: false
+      });
+
+      // Обычная монетка в центре
+      const baseCoin = {
+        x: startX + 30,
+        y: gapY + gapHeight / 2,
+        radius: 10,
+        collected: false,
+        bonus: 3
+      };
+      coins.push(baseCoin);
+
+      // Золотая лихорадка — дополнительные монеты
+      if (activeEvent && activeEvent.type === "goldRush") {
+        if (Math.random() < 1 / activeEvent.data.coinSpawnRate) {
+          coins.push({
+            x: startX + 30,
+            y: gapY + gapHeight / 2 - 30,
+            radius: 8,
+            collected: false,
+            bonus: 5
+          });
+          coins.push({
+            x: startX + 30,
+            y: gapY + gapHeight / 2 + 30,
+            radius: 8,
+            collected: false,
+            bonus: 5
+          });
+        }
+      }
+    }
+
+    // -------- Инициализация фона --------
+    function initBackground() {
+      farLayer = [];
+      midLayer = [];
+      nearLayer = [];
+      clouds = [];
+      stars = [];
+
+      const totalW = canvas.width + 400;
+
+      let x = 0;
+      while (x < totalW) {
+        const w = 110 + Math.random() * 60;
+        farLayer.push({ x, w, h: 70 + Math.random() * 50 });
+        x += w + 20;
+      }
+
+      x = 0;
+      while (x < totalW) {
+        const w = 80 + Math.random() * 50;
+        midLayer.push({ x, w });
+        x += w + 15;
+      }
+
+      x = 0;
+      while (x < totalW) {
+        const w = 55 + Math.random() * 30;
+        nearLayer.push({ x, w });
+        x += w + 10;
+      }
+
+      for (let i = 0; i < 5; i++) {
+        clouds.push({
+          x: Math.random() * canvas.width,
+          y: 40 + Math.random() * 70,
+          s: 25 + Math.random() * 25,
+          speed: 0.05 + Math.random() * 0.1
+        });
+      }
+
+      for (let i = 0; i < 45; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height * 0.55,
+          r: Math.random() * 1.4 + 0.4,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // -------- Сброс --------
+    function resetGame() {
+      bird.y = 180;
+      bird.velocityY = 0;
+
+      pipes = [];
+      coins = [];
+      rainDrops = [];
+      activeEvent = null;
+      eventCooldown = 6;
+
+      initBackground();
+      createPipe(canvas.width + 200);
+
+      score = 0;
+      gameOver = false;
+      frameCounter = 0;
+      gameSpeed = 3;
+      difficultyLevel = 1;
+      difficultyTimer = 0;
+    }
+
+    // -------- Столкновение --------
+    function hitsPipe(pipe) {
+      const birdRight = bird.x + bird.width;
+      const birdBottom = bird.y + bird.height;
+      const pipeRight = pipe.x + pipe.width;
+
+      const overlapX = birdRight > pipe.x && bird.x < pipeRight;
+      if (!overlapX) return false;
+
+      return bird.y < pipe.gapY || birdBottom > pipe.gapY + pipe.gapHeight;
+    }
+
+    // -------- Прокрутка слоя --------
+    function scrollLayer(layer, speedFactor, spacing) {
+      for (const item of layer) {
+        item.x -= gameSpeed * speedFactor;
+        if (item.x + item.w < 0) {
+          item.x += layer.length * spacing;
+        }
+      }
+    }
+
+    // -------- Запуск случайного события --------
+    function startRandomEvent() {
+      const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+
+      activeEvent = {
+        type: ev.type,
+        name: ev.name,
+        icon: ev.icon,
+        color: ev.color,
+        duration: ev.duration,
+        timeLeft: ev.duration,
+        speedMultiplier: ev.speedMultiplier || 1,
+        scoreMultiplier: ev.scoreMultiplier || 1,
+        coinBonus: ev.coinBonus || 0,
+        apply: ev.apply || null,
+        drawOverlay: ev.drawOverlay || null,
+        data: { coinSpawnRate: ev.coinSpawnRate || 3 }
+      };
+
+      if (ev.start) ev.start();
+    }
+
+    // -------- Обновление --------
+    function update() {
+      if (gameOver) return;
+
+      frameCounter++;
+
+      // Таймер события
+      if (activeEvent) {
+        activeEvent.timeLeft -= 1 / 60;
+        if (activeEvent.timeLeft <= 0) {
+          activeEvent = null;
+        }
+      } else {
+        eventCooldown -= 1 / 60;
+        if (eventCooldown <= 0) {
+          startRandomEvent();
+          eventCooldown = 8 + Math.random() * 7; // 8–15 сек между событиями
+        }
+      }
+
+      // Применяем эффект события к птице (если есть)
+      if (activeEvent && activeEvent.apply) {
+        activeEvent.apply(1 / 60);
+      }
+
+      // Физика птицы
+      bird.velocityY += GRAVITY;
+      if (keys.down) bird.velocityY += DIVE_ACCEL;
+      if (bird.velocityY > MAX_FALL_SPEED) bird.velocityY = MAX_FALL_SPEED;
+      if (bird.velocityY < -MAX_FALL_SPEED) bird.velocityY = -MAX_FALL_SPEED;
+      bird.y += bird.velocityY;
+
+      if (bird.y < 0) { bird.y = 0; bird.velocityY = 0; }
+      if (bird.y + bird.height > canvas.height) {
+        bird.y = canvas.height - bird.height;
+        gameOver = true;
+      }
+
+      // Ускорение сложности
+      difficultyTimer += 1 / 60;
+      if (difficultyTimer >= 5) {
+        difficultyTimer = 0;
+        difficultyLevel++;
+        gameSpeed += 0.5;
+      }
+
+      // Итоговая скорость с учётом события
+      const effectiveSpeed = gameSpeed * (activeEvent ? activeEvent.speedMultiplier : 1);
+
+      // Трубы
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        const p = pipes[i];
+        p.x -= effectiveSpeed;
+
+        if (!p.passed && p.x + p.width < bird.x) {
+          p.passed = true;
+          const mult = activeEvent && activeEvent.scoreMultiplier ? activeEvent.scoreMultiplier : 1;
+          score += 1 * mult;
+        }
+
+        if (hitsPipe(p)) gameOver = true;
+
+        if (p.x + p.width < 0) pipes.splice(i, 1);
+      }
+
+      // Монетки
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i];
+        c.x -= effectiveSpeed;
+
+        if (!c.collected) {
+          const dx = (bird.x + bird.width / 2) - c.x;
+          const dy = (bird.y + bird.height / 2) - c.y;
+          if (dx * dx + dy * dy < (c.radius + 15) ** 2) {
+            c.collected = true;
+            const mult = activeEvent && activeEvent.scoreMultiplier ? activeEvent.scoreMultiplier : 1;
+            score += c.bonus * mult;
+          }
+        }
+
+        if (c.x + c.radius < 0) coins.splice(i, 1);
+      }
+
+      // Спавн труб
+      const lastPipe = pipes[pipes.length - 1];
+      if (!lastPipe || lastPipe.x < canvas.width - 260) {
+        createPipe(canvas.width);
+      }
+
+      // Фон
+      scrollLayer(farLayer, 0.15, 150);
+      scrollLayer(midLayer, 0.35, 110);
+      scrollLayer(nearLayer, 0.6, 75);
+
+      for (const c of clouds) {
+        c.x -= effectiveSpeed * c.speed;
+        if (c.x + c.s < 0) {
+          c.x = canvas.width + c.s;
+          c.y = 40 + Math.random() * 70;
+        }
+      }
+    }
+
+    // -------- Рисование --------
+    function draw() {
+      const palette = getCurrentPalette();
+
+      // Небо
+      ctx.fillStyle = rgb(palette.sky);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Звёзды
+      if (palette.stars > 0.05) {
+        for (const s of stars) {
+          const twinkle = 0.5 + 0.5 * Math.sin(frameCounter * 0.05 + s.phase);
+          ctx.globalAlpha = palette.stars * twinkle;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Солнце / луна
+      ctx.fillStyle = rgb(palette.sunColor);
+      ctx.beginPath();
+      ctx.arc(canvas.width - 80, palette.sunY, 30, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Облака
+      const cloudAlpha = palette.stars > 0.5 ? 0.25 : 0.7;
+      ctx.fillStyle = `rgba(255, 255, 255, ${cloudAlpha})`;
+      for (const c of clouds) {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.s, 0, Math.PI * 2);
+        ctx.arc(c.x + c.s * 0.6, c.y + 5, c.s * 0.7, 0, Math.PI * 2);
+        ctx.arc(c.x - c.s * 0.6, c.y + 5, c.s * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Горы
+      ctx.fillStyle = rgb(palette.mountains);
+      for (const m of farLayer) {
+        ctx.beginPath();
+        ctx.moveTo(m.x, canvas.height - 100);
+        ctx.lineTo(m.x + m.w / 2, canvas.height - 100 - m.h);
+        ctx.lineTo(m.x + m.w, canvas.height - 100);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Холмы
+      ctx.fillStyle = rgb(palette.hills);
+      for (const h of midLayer) {
+        ctx.beginPath();
+        ctx.arc(h.x + h.w / 2, canvas.height - 80, h.w / 2, Math.PI, 0);
+        ctx.fill();
+      }
+
+      // Кусты
+      ctx.fillStyle = rgb(palette.bushes);
+      for (const b of nearLayer) {
+        ctx.beginPath();
+        ctx.arc(b.x + b.w / 2, canvas.height - 50, b.w / 2, Math.PI, 0);
+        ctx.fill();
+      }
+
+      // Трубы
+      ctx.fillStyle = "#2e9b43";
+      for (const p of pipes) {
+        ctx.fillRect(p.x, 0, p.width, p.gapY);
+        const bottomY = p.gapY + p.gapHeight;
+        ctx.fillRect(p.x, bottomY, p.width, canvas.height - bottomY);
+      }
+
+      // Монетки
+      for (const c of coins) {
+        if (c.collected) continue;
+
+        if (palette.stars > 0.5 || c.bonus >= 5) {
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = c.bonus >= 5 ? "#ffcc00" : "#ffcc00";
+        }
+
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
+        ctx.fillStyle = c.bonus >= 5 ? "#ffe066" : "#ffcc00";
+        ctx.fill();
+        ctx.strokeStyle = c.bonus >= 5 ? "#ff8c00" : "#b8860b";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        ctx.beginPath();
+        ctx.arc(c.x - 3, c.y - 3, 3, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.fill();
+      }
+
+      // Земля
+      ctx.fillStyle = rgb(palette.ground);
+      ctx.fillRect(0, canvas.height - 20, canvas.width, 20);
+
+      // Птица
+      ctx.fillStyle = "#ffd700";
+      ctx.fillRect(bird.x, bird.y, bird.width, bird.height);
+      ctx.fillStyle = "#000";
+      ctx.fillRect(bird.x + 20, bird.y + 5, 5, 5);
+      ctx.fillStyle = "#ff8c00";
+      ctx.fillRect(bird.x + bird.width, bird.y + 10, 8, 6);
+
+      // Оверлей события (поверх мира, но под UI)
+      if (activeEvent && activeEvent.drawOverlay) {
+        activeEvent.drawOverlay();
+      }
+
+      // Интерфейс
+      ctx.fillStyle = "#000";
+      ctx.font = "20px Arial";
+      ctx.textAlign = "left";
+      ctx.fillText("Счёт: " + score, 15, 30);
+      ctx.fillText("Рекорд: " + bestScore, 15, 55);
+      ctx.fillText("Уровень: " + difficultyLevel, 15, 80);
+      ctx.fillText("Время: " + palette.name, 15, 105);
+
+      // Активное событие — правый верхний угол
+      if (activeEvent) {
+        const padding = 12;
+        const boxW = 160;
+        const boxH = 50;
+        const boxX = canvas.width - boxW - padding;
+        const boxY = padding;
+
+        // Фон плашки
+        ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+
+        // Цветная полоска слева
+        ctx.fillStyle = activeEvent.color;
+        ctx.fillRect(boxX, boxY, 4, boxH);
+
+        // Иконка и название
+        ctx.fillStyle = "#fff";
+        ctx.font = "20px Arial";
+        ctx.textAlign = "left";
+        ctx.fillText(activeEvent.icon + " " + activeEvent.name, boxX + 14, boxY + 24);
+
+        // Полоса таймера
+        const progress = activeEvent.timeLeft / activeEvent.duration;
+        ctx.fillStyle = "rgba(255,255,255,0.2)";
+        ctx.fillRect(boxX + 14, boxY + 34, boxW - 28, 6);
+        ctx.fillStyle = activeEvent.color;
+        ctx.fillRect(boxX + 14, boxY + 34, (boxW - 28) * progress, 6);
+      }
+
+      // Game Over
+      if (gameOver) {
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem("flappyBest", bestScore);
+        }
+
+        ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+        ctx.fillRect(120, 120, 360, 160);
+
+        ctx.fillStyle = "#fff";
+        ctx.textAlign = "center";
+        ctx.font = "32px Arial";
+        ctx.fillText("Game Over", canvas.width / 2, 170);
+
+        ctx.font = "20px Arial";
+        ctx.fillText("Счёт: " + score, canvas.width / 2, 205);
+        ctx.fillText("Рекорд: " + bestScore, canvas.width / 2, 232);
+
+        ctx.font = "16px Arial";
+        ctx.fillText("Enter или кнопка — заново", canvas.width / 2, 262);
+        ctx.textAlign = "left";
+      }
+    }
+
+    // -------- Игровой цикл --------
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    resetGame();
+    gameLoop();
+  </script>
+</body>
+</html>

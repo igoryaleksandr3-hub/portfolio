@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f4f5f7;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    .add {
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .habit {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .done {
+      text-decoration: line-through;
+      opacity: .5;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+
+ <body>
+  
+  <!-- 2. Статистика -->
+  <div class="card" id="statsCard">
+    <h2>📊 Статистика</h2>
+    <!-- ВОТ ЭТОТ КОНТЕЙНЕР ОТВЕЧАЕТ ЗА ТЕКСТ СТАТИСТИКИ -->
+    <div id="statsContent">Загружаем статистику...</div>
+  </div>
+
+  <!-- 3. Заголовок и прогресс -->
+  <div class="card">
+    <h1>🔥 Smart Tracker</h1>
+    <p id="progress">Загружаем...</p>
+  </div>
+
+ <div class="card add">
+  <input id="habitName" placeholder="Новая привычка или задача">
+  <button onclick="addHabit()">+ Добавить</button>
+</div>
+  <!-- 5. Список привычек на сегодня -->
+  <div class="card">
+    <h2>Сегодня</h2>
+    <!-- ВОТ СЮДА РИСУЕТСЯ СПИСОК С ГАЛОЧКАМИ -->
+    <div id="habits"></div>
+  </div>
+
+  <!-- 6. Экспорт для AI (если нужно) -->
+  <div class="card">
+    <h2>🤖 Экспорт для AI</h2>
+    <button onclick="makeAIExport()">Подготовить анализ</button>
+    <br><br>
+    <textarea id="aiText" placeholder="Здесь появятся данные для AI"></textarea>
+  </div>
+
+<script>
+function loadHabits() {
+  google.script.run.withSuccessHandler(renderHabits).withFailureHandler(showError).getHabits();
+}
+
+function renderHabits(habits) {
+  const box = document.getElementById('habits');
+  if (!box) return;
+  box.innerHTML = '';
+  let completed = 0;
+
+  if (!habits || habits.length === 0) {
+    box.innerHTML = '<p>Пока нет привычек. Добавьте первую!</p>';
+    document.getElementById('progress').textContent = 'Сегодня: 0 / 0';
+    return;
+  }
+
+  habits.forEach((habit) => {
+    if (habit.done) completed++;
+    const row = document.createElement('div');
+    row.className = 'habit';
+    
+    // Кнопка галочки
+    const button = document.createElement('button');
+    button.textContent = habit.done ? '✅' : '⬜';
+    button.onclick = () => {
+      google.script.run.withSuccessHandler(() => { loadHabits(); loadStatistics(); }).withFailureHandler(showError).toggleHabit(habit.id);
+    };
+    
+    // Кнопка удаления
+    const delBtn = document.createElement('button');
+    delBtn.textContent = '🗑️';
+    delBtn.style.marginLeft = '10px';
+    delBtn.onclick = () => {
+      if (confirm('Удалить привычку "' + habit.name + '"?')) {
+        google.script.run.withSuccessHandler(() => { loadHabits(); loadStatistics(); }).withFailureHandler(showError).deleteHabit(habit.id);
+      }
+    };
+
+    const text = document.createElement('span');
+    text.textContent = habit.name;
+    if (habit.done) text.className = 'done';
+    
+    row.appendChild(button);
+    row.appendChild(text);
+    row.appendChild(delBtn);
+    box.appendChild(row);
+  });
+  document.getElementById('progress').textContent = `Сегодня: ${completed} / ${habits.length}`;
+}
+
+function loadStatistics() {
+  google.script.run.withSuccessHandler(renderStatistics).withFailureHandler(showError).getStatistics();
+}
+
+function renderStatistics(stats) {
+  const box = document.getElementById('statsContent');
+  if (!box) return;
+  if (!stats || stats.total === 0) {
+    box.innerHTML = '<p>Пока нет привычек для статистики.</p>';
+    return;
+  }
+  
+  let html = `<p><b>Всего привычек:</b> ${stats.total}</p>`;
+  html += `<p><b>Выполнено сегодня:</b> ${stats.doneToday} из ${stats.total}</p>`;
+  html += '<ul style="padding-left: 20px;">';
+  
+  stats.habits.forEach(h => {
+    const check = h.doneToday ? '✅' : '⬜';
+    const streakText = h.streak > 0 ? `🔥 Стрик: ${h.streak} дн.` : 'Нет стрика';
+    // Защита от undefined (если вдруг старое поле)
+    const weekCount = h.doneLast7Days !== undefined ? h.doneLast7Days : 0;
+    
+    html += `<li style="margin-bottom: 8px;">
+      ${check} <b>${h.name}</b><br>
+      <small style="color: #666;">За 7 дней: ${weekCount} раз(а) | ${streakText}</small>
+    </li>`;
+  });
+  html += '</ul>';
+  box.innerHTML = html;
+}
+
+function addHabit() {
+  const input = document.getElementById('habitName');
+  const name = input.value.trim();
+  if (!name) return;
+  google.script.run.withSuccessHandler(() => {
+    input.value = '';
+    loadHabits();
+    loadStatistics();
+  }).withFailureHandler(showError).addHabit(name);
+}
+
+function showError(error) {
+  console.error(error);
+  alert('Ошибка: ' + (error.message || error));
+}
+
+// Запуск
+loadHabits();
+loadStatistics();
+</script>

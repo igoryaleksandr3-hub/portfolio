@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit RPG — Продвинутая версия</title>
+    <style>
+        :root {
+            --bg-main: #121212;
+            --bg-card: #1e1e2e;
+            --bg-accent: #2c2e43;
+            --text-primary: #f8f9fa;
+            --text-secondary: #a8b2d1;
+            --border: #333a56;
+            --btn-add: #57c4a3;
+            --btn-toggle: #818cf8;
+            --btn-delete: #e94560;
+            --btn-filter-active: #454964;
+            --btn-skill-locked: #454964;
+            --btn-skill-available: #27ae60;
+            --btn-skill-bought: #3498db;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 0 20px;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        h1 { text-align: center; margin-bottom: 10px; }
+
+        .header-controls {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .btn-settings {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .stats-top {
+            display: flex;
+            justify-content: space-between;
+            background: var(--bg-accent);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .stats-details {
+            display: flex;
+            justify-content: space-between;
+            background: var(--bg-accent);
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+
+        .btn-tab {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .btn-tab.active {
+            background-color: var(--btn-filter-active);
+            border-color: var(--btn-toggle);
+        }
+
+        .filter-container { display: flex; gap: 8px; margin-bottom: 20px; }
+
+        .btn-filter {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-filter.active {
+            background-color: var(--btn-filter-active);
+            border-color: var(--btn-toggle);
+        }
+
+        .form-group { display: flex; gap: 10px; margin-bottom: 20px; }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 16px;
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        input[type="text"]::placeholder { color: var(--text-secondary); }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover { opacity: 0.9; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-add { background-color: var(--btn-add); color: white; }
+
+        .habit-item {
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .habit-title { flex: 1; font-size: 18px; margin-right: 15px; }
+        .habit-title.done { text-decoration: line-through; color: var(--text-secondary); }
+
+        .btn-toggle { background-color: var(--btn-toggle); color: white; margin-right: 8px; }
+        .btn-delete { background-color: var(--btn-delete); color: white; }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 40px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .error-banner {
+            background-color: #361b1d;
+            color: #f87171;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #991b1b;
+            font-size: 14px;
+        }
+
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.show { display: flex; }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+        .modal-close {
+            position: absolute;
+            top: 10px; right: 10px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .skill-tree {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .skill-card {
+            background: var(--bg-accent);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        .skill-card h4 { margin: 0 0 10px 0; }
+        .skill-card p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            min-height: 40px;
+        }
+        .skill-cost { font-weight: bold; margin-bottom: 10px; }
+        .btn-skill { width: 100%; padding: 8px; font-size: 14px; }
+        .btn-skill.bought { background-color: var(--btn-skill-bought); }
+        .btn-skill.locked { background-color: var(--btn-skill-locked); cursor: not-allowed; }
+        .btn-skill.available { background-color: var(--btn-skill-available); }
+
+        .quest-item {
+            background: var(--bg-accent);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+        }
+        .quest-progress {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+        .quest-progress-bar {
+            height: 8px;
+            background: #444;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .quest-progress-bar > div {
+            height: 100%;
+            background: var(--btn-add);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <h1>Habit RPG</h1>
+    
+    <div class="header-controls">
+        <button class="btn-settings" id="openSettingsBtn">&#9881;</button>
+    </div>
+
+    <div id="errorContainer"></div>
+
+    <div class="stats-top">
+        <div>XP: <span id="xp">0</span></div>
+        <div>Level: <span id="level">1</span></div>
+    </div>
+
+    <div class="tabs">
+        <button class="btn-tab active" data-tab="habits">Привычки</button>
+        <button class="btn-tab" data-tab="skills">Навыки</button>
+        <button class="btn-tab" data-tab="quests">Квесты</button>
+    </div>
+
+    <div id="habitsTab">
+        <div class="stats-details">
+            <div>Всего: <span id="totalCount">0</span></div>
+            <div>Выполнено: <span id="doneCount">0</span></div>
+            <div>Процент: <span id="percentDone">0</span>%</div>
+        </div>
+
+        <div class="filter-container" id="filterContainer">
+            <button class="btn-filter active" data-filter="all">Все</button>
+            <button class="btn-filter" data-filter="done">Выполненные</button>
+            <button class="btn-filter" data-filter="todo">Невыполненные</button>
+        </div>
+
+        <div id="habitFormContainer" class="form-group">
+            <input type="text" id="habitInput" placeholder="Введите название привычки (1–80 символов)">
+            <button class="btn-add" id="addBtn">Добавить</button>
+        </div>
+
+        <div id="habitsList"></div>
+    </div>
+
+    <div id="skillsTab" style="display: none;">
+        <div class="skill-tree">
+            <div class="skill-card">
+                <h4>Бодрое утро</h4>
+                <p>Утренние привычки (сделанные до 12:00) дают +20% XP.</p>
+                <div class="skill-cost">Цена: <span id="skillCost_1">100</span> XP</div>
+                <button class="btn-skill locked" id="buySkill_1" data-id="1">Заблокировано</button>
+            </div>
+            <div class="skill-card">
+                <h4>Марафонец</h4>
+                <p>За стрик из 7 дней дается разовый бонус +50 XP.</p>
+                <div class="skill-cost">Цена: <span id="skillCost_2">250</span> XP</div>
+                <button class="btn-skill locked" id="buySkill_2" data-id="2">Заблокировано</button>
+            </div>
+            <div class="skill-card">
+                <h4>Спринтер</h4>
+                <p>Выполнение привычки в течение часа после создания дает +10 XP.</p>
+                <div class="skill-cost">Цена: <span id="skillCost_3">150</span> XP</div>
+                <button class="btn-skill locked" id="buySkill_3" data-id="3">Заблокировано</button>
+            </div>
+            <div class="skill-card">
+                <h4>Стойкость</h4>
+                <p>В режиме Хардкор за пропуск отнимается 10 XP вместо 15.</p>
+                <div class="skill-cost">Цена: <span id="skillCost_4">200</span> XP</div>
+                <button class="btn-skill locked" id="buySkill_4" data-id="4">Заблокировано</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="questsTab" style="display: none;">
+        <div id="questsList"></div>
+    </div>
+
+    <!-- Модальное окно настроек -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" id="closeSettingsBtn">&times;</button>
+            <h2>Настройки</h2>
+            <label style="display: flex; align-items: center; gap: 10px; font-size: 16px; margin-top: 20px;">
+                <input type="checkbox" id="hardcoreToggle">
+                <span>Включить Хардкор-режим (штраф за пропуск)</span>
+            </label>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 10px;">
+                В конце дня за каждую невыполненную привычку будет отниматься XP.
+            </p>
+            <hr style="border-color: var(--border); margin: 20px 0;">
+            <button class="btn-delete" id="resetAllBtn" style="width: 100%;">
+                Сбросить весь прогресс
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Данные ---
+        let habits = [];
+        let xp = 0;
+        let nextId = 1;
+        let currentFilter = 'all';
+        let currentTab = 'habits';
+        let settings = { hardcoreMode: false };
+
+        const skills = [
+            { id: 1, name: 'Бодрое утро', description: 'Утренние привычки (до 12:00) дают +20% XP.', cost: 100, bought: false },
+            { id: 2, name: 'Марафонец', description: 'За стрик из 7 дней дается разовый бонус +50 XP.', cost: 250, bought: false },
+            { id: 3, name: 'Спринтер', description: 'Выполнение привычки в течение часа после создания дает +10 XP.', cost: 150, bought: false },
+            { id: 4, name: 'Стойкость', description: 'В Хардкоре штраф за пропуск 10 XP вместо 15.', cost: 200, bought: false }
+        ];
+
+        let quests = {
+            weekly: { id: 'weekly', name: 'Еженедельный план', target: 10, current: 0, period: 'weekly', claimed: false, reward: 50 },
+            monthly: { id: 'monthly', name: 'Месячный марафон', target: 40, current: 0, period: 'monthly', claimed: false, reward: 200 }
+        };
+
+        let stats = {
+            weekStart: null,
+            monthKey: null,
+            weeklyDone: 0,
+            monthlyDone: 0
+        };
+
+        let lastLoginDate = null;
+
+        // --- Сохранение ---
+        function saveData() {
+            try {
+                localStorage.setItem('habits', JSON.stringify(habits));
+                localStorage.setItem('xp', xp.toString());
+                localStorage.setItem('nextId', nextId.toString());
+                localStorage.setItem('settings', JSON.stringify(settings));
+                localStorage.setItem('skills', JSON.stringify(skills));
+                localStorage.setItem('quests', JSON.stringify(quests));
+                localStorage.setItem('stats', JSON.stringify(stats));
+                localStorage.setItem('lastLogin', lastLoginDate || '');
+            } catch (e) {
+                showError('Не удалось сохранить данные.');
+            }
+        }
+
+        function loadData() {
+            try {
+                const rawHabits = localStorage.getItem('habits');
+                if (rawHabits) {
+                    const parsed = JSON.parse(rawHabits);
+                    habits = parsed.filter(item =>
+                        item && typeof item.id === 'number' && typeof item.title === 'string'
+                    );
+                }
+
+                const rawXp = localStorage.getItem('xp');
+                if (rawXp !== null) xp = Number(rawXp) || 0;
+
+                const rawNextId = localStorage.getItem('nextId');
+                if (rawNextId) nextId = Number(rawNextId) || (habits.length ? Math.max(...habits.map(h => h.id)) + 1 : 1);
+
+                const rawSettings = localStorage.getItem('settings');
+                if (rawSettings) settings = JSON.parse(rawSettings);
+
+                const rawSkills = localStorage.getItem('skills');
+                if (rawSkills) {
+                    const parsedSkills = JSON.parse(rawSkills);
+                    parsedSkills.forEach(s => {
+                        const skill = skills.find(sk => sk.id === s.id);
+                        if (skill) skill.bought = !!s.bought;
+                    });
+                }
+
+                const rawQuests = localStorage.getItem('quests');
+                if (rawQuests) {
+                    const parsed = JSON.parse(rawQuests);
+                    Object.keys(quests).forEach(key => {
+                        if (parsed[key]) {
+                            quests[key].claimed = !!parsed[key].claimed;
+                            quests[key].current = parsed[key].current || 0;
+                        }
+                    });
+                }
+
+                const rawStats = localStorage.getItem('stats');
+                if (rawStats) stats = JSON.parse(rawStats);
+
+                lastLoginDate = localStorage.getItem('lastLogin') || null;
+            } catch (e) {
+                showError('Ошибка чтения данных. Данные повреждены.');
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('errorContainer').innerHTML =
+                `<div class="error-banner">${message}</div>`;
+        }
+
+        function clearError() {
+            document.getElementById('errorContainer').innerHTML = '';
+        }
+
+        // --- Утилиты ---
+        function getWeekKey(date = new Date()) {
+            const d = new Date(date.getTime());
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+            const week1 = new Date(d.getFullYear(), 0, 4);
+            const week = 1 + Math.round(((d - week1) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+            return `${d.getFullYear()}-W${week}`;
+        }
+
+        function getMonthKey(date = new Date()) {
+            return `${date.getFullYear()}-${date.getMonth() + 1}`;
+        }
+
+        // --- Смена дня ---
+        function checkNewDay() {
+            const today = new Date().toDateString();
+
+            // Хардкор-штраф при смене дня
+            if (lastLoginDate && lastLoginDate !== today && settings.hardcoreMode) {
+                applyHardcorePenalty();
+            }
+
+            // Еженедельный сброс
+            const currentWeek = getWeekKey();
+            if (stats.weekStart !== currentWeek) {
+                stats.weekStart = currentWeek;
+                stats.weeklyDone = 0;
+                quests.weekly.current = 0;
+                quests.weekly.claimed = false;
+            }
+
+            // Ежемесячный сброс
+            const currentMonth = getMonthKey();
+            if (stats.monthKey !== currentMonth) {
+                stats.monthKey = currentMonth;
+                stats.monthlyDone = 0;
+                quests.monthly.current = 0;
+                quests.monthly.claimed = false;
+            }
+
+            // Сброс ежедневных галочек
+            if (lastLoginDate !== today) {
+                habits.forEach(h => { h.done = false; });
+                lastLoginDate = today;
+            }
+
+            saveData();
+        }
+
+        function applyHardcorePenalty() {
+            const failed = habits.filter(h => !h.done).length;
+            if (failed === 0) return;
+            const hasResist = skills.find(s => s.id === 4 && s.bought);
+            const penaltyPerHabit = hasResist ? 10 : 15;
+            const totalPenalty = failed * penaltyPerHabit;
+            xp = Math.max(0, xp - totalPenalty);
+            showError(`Хардкор: за ${failed} пропущенных задач снято ${totalPenalty} XP.`);
+        }
+
+        // --- Навыки ---
+        function buySkill(skillId) {
+            const skill = skills.find(s => s.id === skillId);
+            if (!skill || skill.bought) return;
+            if (xp >= skill.cost) {
+                xp -= skill.cost;
+                skill.bought = true;
+                saveData();
+                renderSkills();
+                updateXPDisplay();
+                showError(`Навык "${skill.name}" куплен!`);
+            } else {
+                showError('Недостаточно XP для покупки навыка.');
+            }
+        }
+
+        // --- Квесты ---
+        function registerHabitDone() {
+            stats.weeklyDone++;
+            stats.monthlyDone++;
+            quests.weekly.current = stats.weeklyDone;
+            quests.monthly.current = stats.monthlyDone;
+        }
+
+        function registerHabitUndone() {
+            stats.weeklyDone = Math.max(0, stats.weeklyDone - 1);
+            stats.monthlyDone = Math.max(0, stats.monthlyDone - 1);
+            quests.weekly.current = stats.weeklyDone;
+            quests.monthly.current = stats.monthlyDone;
+        }
+
+        function claimQuest(id) {
+            const quest = quests[id];
+            if (quest.claimed || quest.current < quest.target) return;
+            xp += quest.reward;
+            quest.claimed = true;
+            saveData();
+            updateXPDisplay();
+            renderQuests();
+            showError(`Квест "${quest.name}" выполнен! +${quest.reward} XP.`);
+        }
+
+        // --- Привычки ---
+        function addHabit(title) {
+            const trimmed = title.trim();
+            if (trimmed.length === 0 || trimmed.length > 80) return;
+
+            const habit = {
+                id: nextId++,
+                title: trimmed,
+                xp: 10,
+                done: false,
+                createdAt: new Date().toISOString()
+            };
+
+            habits.push(habit);
+            saveData();
+            updateStats();
+            renderHabits();
+            clearError();
+        }
+
+        function toggleHabit(id) {
+            const habit = habits.find(h => h.id === id);
+            if (!habit) return;
+
+            const hasMorningBoost = skills.find(s => s.id === 1 && s.bought);
+            const hasSprinter = skills.find(s => s.id === 3 && s.bought);
+
+            if (habit.done) {
+                habit.done = false;
+                xp = Math.max(0, xp - habit.xp);
+                registerHabitUndone();
+            } else {
+                habit.done = true;
+                let gained = habit.xp;
+
+                // Спринтер: +10, если выполнено в течение часа после создания
+                if (hasSprinter && habit.createdAt) {
+                    const ageMinutes = (Date.now() - new Date(habit.createdAt).getTime()) / 60000;
+                    if (ageMinutes <= 60) gained += 10;
+                }
+
+                // Бодрое утро: +20%, если сейчас до 12:00
+                if (hasMorningBoost) {
+                    const hour = new Date().getHours();
+                    if (hour < 12) gained = Math.round(gained * 1.2);
+                }
+
+                xp += gained;
+                registerHabitDone();
+            }
+
+            saveData();
+            updateStats();
+            updateXPDisplay();
+            renderHabits();
+            renderSkills();
+        }
+
+        function deleteHabit(id) {
+            const index = habits.findIndex(h => h.id === id);
+            if (index === -1) return;
+            const habit = habits[index];
+            if (habit.done) {
+                xp = Math.max(0, xp - habit.xp);
+                registerHabitUndone();
+            }
+            habits.splice(index, 1);
+            saveData();
+            updateStats();
+            updateXPDisplay();
+            renderHabits();
+        }
+
+        function getLevel() { return 1 + Math.floor(xp / 100); }
+
+        function updateXPDisplay() {
+            document.getElementById('xp').textContent = xp;
+            document.getElementById('level').textContent = getLevel();
+        }
+
+        function updateStats() {
+            const total = habits.length;
+            const done = habits.filter(h => h.done).length;
+            const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('doneCount').textContent = done;
+            document.getElementById('percentDone').textContent = percent;
+        }
+
+        function renderHabits() {
+            updateXPDisplay();
+            updateStats();
+            if (currentTab !== 'habits') return;
+
+            const list = document.getElementById('habitsList');
+            list.innerHTML = '';
+
+            const filtered = getFilteredHabits();
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty-state">Список пуст. Добавьте свою первую привычку!</div>';
+                return;
+            }
+
+            filtered.forEach(habit => {
+                const item = document.createElement('div');
+                item.className = 'habit-item';
+
+                const title = document.createElement('span');
+                title.className = 'habit-title';
+                if (habit.done) title.classList.add('done');
+                title.textContent = habit.title;
+
+                const btnToggle = document.createElement('button');
+                btnToggle.className = 'btn-toggle';
+                btnToggle.textContent = habit.done ? 'Отменить' : 'Выполнить';
+                btnToggle.addEventListener('click', () => toggleHabit(habit.id));
+
+                const btnDelete = document.createElement('button');
+                btnDelete.className = 'btn-delete';
+                btnDelete.textContent = 'Удалить';
+                btnDelete.addEventListener('click', () => deleteHabit(habit.id));
+
+                item.appendChild(title);
+                item.appendChild(btnToggle);
+                item.appendChild(btnDelete);
+                list.appendChild(item);
+            });
+        }
+
+        function getFilteredHabits() {
+            if (currentFilter === 'done') return habits.filter(h => h.done);
+            if (currentFilter === 'todo') return habits.filter(h => !h.done);
+            return habits;
+        }
+
+        function renderFilter() {
+            document.querySelectorAll('.btn-filter').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === currentFilter);
+            });
+        }
+
+        function renderSkills() {
+            skills.forEach(skill => {
+                const costSpan = document.getElementById(`skillCost_${skill.id}`);
+                const btn = document.getElementById(`buySkill_${skill.id}`);
+                if (!costSpan || !btn) return;
+                costSpan.textContent = skill.cost;
+
+                if (skill.bought) {
+                    btn.textContent = 'Куплено';
+                    btn.className = 'btn-skill bought';
+                    btn.disabled = true;
+                } else if (xp >= skill.cost) {
+                    btn.textContent = `Купить за ${skill.cost} XP`;
+                    btn.className = 'btn-skill available';
+                    btn.disabled = false;
+                } else {
+                    btn.textContent = `Нужно ${skill.cost} XP`;
+                    btn.className = 'btn-skill locked';
+                    btn.disabled = true;
+                }
+            });
+        }
+
+        function renderQuests() {
+            const container = document.getElementById('questsList');
+            container.innerHTML = '';
+
+            let visibleCount = 0;
+            Object.values(quests).forEach(quest => {
+                const item = document.createElement('div');
+                item.className = 'quest-item';
+
+                const title = document.createElement('h3');
+                title.textContent = quest.name;
+
+                const progress = document.createElement('div');
+                progress.className = 'quest-progress';
+                progress.textContent = `Прогресс: ${quest.current}/${quest.target}` +
+                    (quest.claimed ? ' — получено ✓' : '');
+
+                const bar = document.createElement('div');
+                bar.className = 'quest-progress-bar';
+                const fill = document.createElement('div');
+                const pct = Math.min(100, (quest.current / quest.target) * 100);
+                fill.style.width = pct + '%';
+                bar.appendChild(fill);
+
+                item.appendChild(title);
+                item.appendChild(progress);
+                item.appendChild(bar);
+
+                if (!quest.claimed) {
+                    const btnClaim = document.createElement('button');
+                    btnClaim.className = 'btn-add';
+                    btnClaim.textContent = `Забрать ${quest.reward} XP`;
+                    btnClaim.style.marginTop = '10px';
+                    btnClaim.style.fontSize = '14px';
+                    btnClaim.disabled = quest.current < quest.target;
+                    btnClaim.addEventListener('click', () => claimQuest(quest.id));
+                    item.appendChild(btnClaim);
+                }
+
+                container.appendChild(item);
+                visibleCount++;
+            });
+
+            if (visibleCount === 0) {
+                container.innerHTML = '<div class="empty-state">Квесты появятся после выполнения привычек.</div>';
+            }
+        }
+
+        // --- Вкладки ---
+        document.querySelectorAll('.btn-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentTab = btn.dataset.tab;
+
+                document.getElementById('habitsTab').style.display = currentTab === 'habits' ? 'block' : 'none';
+                document.getElementById('skillsTab').style.display = currentTab === 'skills' ? 'block' : 'none';
+                document.getElementById('questsTab').style.display = currentTab === 'quests' ? 'block' : 'none';
+
+                if (currentTab === 'habits') { renderHabits(); renderFilter(); }
+                if (currentTab === 'skills') renderSkills();
+                if (currentTab === 'quests') renderQuests();
+            });
+        });
+
+        // --- Обработчики ---
+        document.getElementById('addBtn').addEventListener('click', () => {
+            const input = document.getElementById('habitInput');
+            addHabit(input.value);
+            input.value = '';
+            input.focus();
+        });
+
+        document.getElementById('habitInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const input = document.getElementById('habitInput');
+                addHabit(input.value);
+                input.value = '';
+                input.focus();
+            }
+        });
+
+        document.getElementById('filterContainer').addEventListener('click', (e) => {
+            if (e.target.classList.contains('btn-filter')) {
+                currentFilter = e.target.dataset.filter;
+                renderFilter();
+                renderHabits();
+            }
+        });
+
+        // Настройки — открытие/закрытие
+        document.getElementById('openSettingsBtn').addEventListener('click', () => {
+            document.getElementById('hardcoreToggle').checked = settings.hardcoreMode;
+            document.getElementById('settingsModal').classList.add('show');
+        });
+
+        document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+            document.getElementById('settingsModal').classList.remove('show');
+        });
+
+        document.getElementById('settingsModal').addEventListener('click', (e) => {
+            if (e.target.id === 'settingsModal') {
+                e.target.classList.remove('show');
+            }
+        });
+
+        document.getElementById('hardcoreToggle').addEventListener('change', (e) => {
+            settings.hardcoreMode = e.target.checked;
+            saveData();
+        });
+
+        document.getElementById('resetAllBtn').addEventListener('click', () => {
+            if (confirm('Точно сбросить весь прогресс?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        });
+
+        // Кнопки навыков
+        document.querySelectorAll('.btn-skill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = Number(btn.dataset.id);
+                buySkill(id);
+            });
+        });
+
+        // --- Инициализация ---
+        loadData();
+        checkNewDay();
+        updateXPDisplay();
+        updateStats();
+        renderFilter();
+        renderHabits();
+        renderSkills();
+        renderQuests();
+    </script>
+</body>
+</html>
