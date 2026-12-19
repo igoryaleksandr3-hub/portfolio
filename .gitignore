@@ -9,6 +9,7 @@ __pycache__/
 
 .streamlit/secrets.toml
 
-# локальные резервные копии
+# локальные резервные копии и скриншоты
 index.backup.html
 *.backup.html
+Скриншот сайта.png
