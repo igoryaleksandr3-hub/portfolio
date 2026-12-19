@@ -33,7 +33,8 @@ Portfolio 2.0 — мой личный сайт-портфолио, собран�
    и Telegram-ботом. Пользователь добавляет привычки, отмечает выполнение, видит
    статистику за 7 дней и серию 🔥 Streak. Данные хранятся в Google Sheets.
    Код: https://github.com/igoryaleksandr3-hub/portfolio/tree/main/projects/telegram-smart-tasks  
-   Web App: https://script.google.com/macros/s/AKfycbxmPFAlUnDG5sL-E-o5ihS4-Pd3nK0pkgQSzbvdLZlOIM7Ju0EkrDYeMxWqugogKV7e2A/exec
+   Web App: https://script.google.com/macros/s/AKfycbxmPFAlUnDG5sL-E-o5ihS4-Pd3nK0pkgQSzbvdLZlOIM7Ju0EkrDYeMxWqugogKV7e2A/exec  
+   Демо-видео: https://github.com/igoryaleksandr3-hub/portfolio/blob/main/projects/telegram-smart-tasks/demo.mp4
 
 5. **MovieMatch** — Streamlit-приложение для подбора фильмов через TMDB API.
    Есть фильтры по настроению, компании, рейтингу, году, длительности и языку,

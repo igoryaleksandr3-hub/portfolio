@@ -225,7 +225,7 @@ ul { list-style: none; }
   place-items: center;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 12px 34px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 12px 34px rgba(2, 132, 199, 0.35);
 }
 .avatar-initials {
   color: #fff;
@@ -246,7 +246,7 @@ ul { list-style: none; }
 }
 .avatar:hover {
   transform: scale(1.04);
-  box-shadow: 0 15px 40px rgba(99, 102, 241, 0.45);
+  box-shadow: 0 15px 40px rgba(2, 132, 199, 0.45);
 }
 
 .name {
@@ -305,7 +305,7 @@ ul { list-style: none; }
 }
 .btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 25px rgba(91, 75, 213, 0.35);
+  box-shadow: 0 10px 25px rgba(3, 105, 161, 0.35);
   text-decoration: none;
 }
 
@@ -473,7 +473,7 @@ section:hover h2::after { width: 90px; }
   background: var(--accent-fill);
   border-color: var(--accent-fill);
   color: #fff;
-  box-shadow: 0 8px 20px rgba(91, 75, 213, 0.25);
+  box-shadow: 0 8px 20px rgba(3, 105, 161, 0.25);
 }
 
 .filters-status {
