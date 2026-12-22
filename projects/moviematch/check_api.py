@@ -18,7 +18,7 @@ token = os.getenv("TMDB_TOKEN")
 if not token or token.strip().lower().startswith(("вставь", "сюда", "your_")):
     raise SystemExit(
         "Сначала вставь свой API Read Access Token в файл .env:\n"
-        "TMDB_TOKEN=eyJ... (см. README.md, раздел «Как получить токен»)"
+        "<твой_новый_TMDB_TOKEN> (см. README.md, раздел «Как получить токен»)"
     )
 
 url = "https://api.themoviedb.org/3/discover/movie"

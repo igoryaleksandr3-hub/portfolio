@@ -29,18 +29,18 @@ MovieMatch получает данные через TMDB API `discover/movie`, �
 3. Нажми **Request an API key** → выбери **Developer** → прими условия использования
    и заполни короткую анкету (можно указать любую учебную цель).
 4. После одобрения на странице **Settings → API** появится раздел
-   **API Read Access Token (v4 auth)** — длинная строка, начинающаяся с `eyJ...`.
+   **API Read Access Token (v4 auth)** — длинная строка (JWT-токен).
    Это и есть нужный токен. (Короткий «API Key (v3 auth)» нам **не подходит**.)
 5. Открой файл `.env` в папке проекта и замени строку:
 
    ```env
-   TMDB_TOKEN=вставь_сюда_свой_API_Read_Access_Token_eyJ...
+   TMDB_TOKEN=вставь_сюда_свой_API_Read_Access_Token
    ```
 
-   на свою, например:
+   на свой токен, например:
 
    ```env
-   TMDB_TOKEN=eyJhbGciOiJIUzI1NiJ9.eyJ...
+   TMDB_TOKEN=<твой_новый_TMDB_TOKEN>
    ```
 
    ⚠️ Ни в коем случае не добавляй `.env` в GitHub, не отправляй его в общий архив

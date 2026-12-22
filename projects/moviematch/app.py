@@ -66,7 +66,7 @@ def require_token():
     if not TOKEN or TOKEN.strip().lower().startswith(placeholder):
         raise ValueError(
             "Настоящий TMDB_TOKEN не найден. Открой файл .env и вставь "
-            "свой API Read Access Token (строка начинается с eyJ...), "
+            "свой API Read Access Token (JWT-токен из Settings → API), "
             "затем перезапусти приложение."
         )
     return TOKEN
