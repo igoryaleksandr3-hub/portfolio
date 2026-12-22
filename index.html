@@ -97,12 +97,14 @@
             <h3>Frontend</h3>
             <ul class="tags">
               <li>HTML5</li>
-              <li>CSS3</li>
+              <li>CSS3: Flexbox, Grid, медиазапросы</li>
               <li>Адаптивная вёрстка</li>
+              <li>CSS-переменные и тёмная тема</li>
               <li>JavaScript</li>
               <li>DOM и события</li>
-              <li>localStorage</li>
-              <li>JSON</li>
+              <li>localStorage и JSON</li>
+              <li>Canvas API</li>
+              <li>Основы доступности: ARIA, focus-visible</li>
             </ul>
           </article>
 
@@ -114,10 +116,14 @@
               <li>Streamlit</li>
               <li>requests</li>
               <li>REST API</li>
+              <li>JSON</li>
+              <li>Обработка ошибок HTTP</li>
+              <li>python-dotenv</li>
               <li>Telegram Bot API</li>
               <li>Google Apps Script</li>
               <li>Google Sheets</li>
-              <li>python-dotenv</li>
+              <li>Script Properties</li>
+              <li>pandas, scikit-learn — базово</li>
             </ul>
           </article>
 
@@ -130,6 +136,8 @@
               <li>GitHub Pages</li>
               <li>VS Code</li>
               <li>AI-помощники в разработке</li>
+              <li>Markdown и README</li>
+              <li>.env и .gitignore</li>
             </ul>
           </article>
         </div>
@@ -164,7 +172,7 @@
                 <span class="project-num">01</span>
               </div>
               <h3>Мой первый сайт</h3>
-              <p>Первая личная страница «Сайт для меня»: главный экран с аватаром, градиентным именем, переключением темы и кнопкой «Творения». Здесь я впервые соединил HTML, CSS и JavaScript в одном проекте и добавил пасхалку — пять кликов по имени.</p>
+              <p>Первая личная страница «Сайт для меня»: главный экран с аватаром и градиентным именем, переключение светлой и тёмной темы с сохранением выбора в localStorage, кнопка «Творения» с плавной прокруткой к проектам и пасхалка — пять кликов по имени.</p>
               <ul class="tags" aria-label="Технологии">
                 <li>HTML</li>
                 <li>CSS</li>
@@ -173,7 +181,7 @@
                 <li>AI-помощник</li>
               </ul>
               <div class="project-meta">
-                <p><strong>Чему научился:</strong> собирать страницу из HTML, CSS и JavaScript, переключать тему через data-theme и сохранять выбор в localStorage.</p>
+                <p><strong>Чему научился:</strong> собирать страницу из HTML, CSS и JavaScript, переключать тему через data-theme, сохранять выбор в localStorage и обрабатывать клики по элементам.</p>
                 <p><strong>Мой вклад:</strong> заменил кнопку «Мои проекты» на «Творения», дополнил описание, добавил контакты и блок «Что я хочу научиться создавать».</p>
               </div>
               <div class="project-links">
@@ -193,7 +201,7 @@
                 <span class="project-num">02</span>
               </div>
               <h3>Flappy Bird+ Deluxe</h3>
-              <p>Браузерная игра на JavaScript и Canvas API: птица прыгает и пикирует, проходит трубы, собирает монеты, переживает случайные события и постепенно ускоряется. Рекорд сохраняется в localStorage.</p>
+              <p>Браузерная аркада на JavaScript и Canvas API с игровым циклом на requestAnimationFrame: птица прыгает и пикирует, проходит трубы, собирает монеты и переживает случайные события — дождь, ветер, ускорение, замедление, «золотую лихорадку» и удвоение очков. Сложность растёт, палитра меняется, а рекорд сохраняется в localStorage.</p>
               <ul class="tags" aria-label="Технологии">
                 <li>HTML</li>
                 <li>CSS</li>
@@ -202,7 +210,7 @@
                 <li>localStorage</li>
               </ul>
               <div class="project-meta">
-                <p><strong>Чему научился:</strong> разбивать логику на функции и обрабатывать клики и другие события пользователя.</p>
+                <p><strong>Чему научился:</strong> разбивать игру на функции, считать столкновения по координатам, обрабатывать клавиатуру и клики и строить игровой цикл через requestAnimationFrame.</p>
                 <p><strong>Мой вклад:</strong> добавил монеты, случайные события, рост сложности, смену палитры и сохранение рекорда.</p>
               </div>
               <div class="project-links">
@@ -223,7 +231,7 @@
                 <span class="project-num">03</span>
               </div>
               <h3>Habit RPG</h3>
-              <p>Трекер привычек в стиле RPG: за выполненные привычки начисляется опыт, растут уровень и шкала прогресса. В приложении есть дерево навыков, ежедневные, еженедельные и ежемесячные задания, а также настройки. Прогресс хранится в localStorage и сохраняется после перезагрузки страницы.</p>
+              <p>Трекер привычек в стиле RPG: за выполненные привычки начисляется опыт, растут уровень и шкала прогресса. В приложении есть дерево навыков, ежедневные, еженедельные и ежемесячные квесты, фильтры и настройки, включая хардкорный режим со штрафом XP за пропущенные привычки. Прогресс хранится в localStorage в формате JSON и сохраняется после перезагрузки страницы.</p>
               <ul class="tags" aria-label="Технологии">
                 <li>HTML</li>
                 <li>CSS</li>
@@ -232,7 +240,7 @@
                 <li>localStorage</li>
               </ul>
               <div class="project-meta">
-                <p><strong>Чему научился:</strong> сохранять данные в браузере, работать с JSON и строить игровую механику с уровнями и наградами.</p>
+                <p><strong>Чему научился:</strong> сохранять данные в браузере, сериализовать состояние через JSON.stringify и JSON.parse и строить игровую механику с уровнями, навыками, квестами и штрафами.</p>
                 <p><strong>Мой вклад:</strong> развил трекер до RPG с навыками и квестами, проверил сохранение прогресса и поправил интерфейс.</p>
               </div>
               <div class="project-links">
@@ -254,7 +262,7 @@
       <span class="project-num">04</span>
     </div>
     <h3>Telegram Smart Tasks</h3>
-    <p>Трекер привычек с веб-интерфейсом и Telegram-ботом. Пользователь добавляет привычки, отмечает выполнение, видит статистику за 7 дней и серию 🔥 Streak. Данные хранятся в Google Sheets, интерфейс работает на Google Apps Script, а команды и уведомления — через Telegram Bot API.</p>
+    <p>Трекер привычек с веб-интерфейсом на Google Apps Script и Telegram-ботом на webhook. Пользователь добавляет привычки, отмечает выполнение, видит статистику за 7 дней и серию 🔥 Streak. Бот понимает команды /start, /list, /add, /done и /ai, а данные хранятся в Google Sheets; токен — в Script Properties.</p>
     <ul class="tags" aria-label="Технологии">
       <li>Google Apps Script</li>
       <li>Google Sheets</li>
@@ -265,10 +273,10 @@
       <li>JSON</li>
     </ul>
     <div class="project-meta">
-      <p><strong>Чему научился:</strong> работать с Google Apps Script и Google Sheets, обрабатывать команды Telegram-бота, хранить токен в Script Properties и считать статистику по датам.</p>
+      <p><strong>Чему научился:</strong> работать с Google Apps Script и Google Sheets, принимать webhook-обновления Telegram, защищаться от повторной обработки сообщений, хранить токен в Script Properties и считать статистику по датам.</p>
       <p><strong>Мой вклад:</strong> добавил статистику за 7 дней, подсчёт 🔥 Streak и удаление привычек; проверил веб-интерфейс и команды бота.</p>
     </div>
-    <p class="project-note">Web App доступен по ссылке. Telegram-бот работает через Google Apps Script; код и демо-видео — в репозитории.</p>
+    <p class="project-note">Web App доступен по ссылке. Telegram-бот работает через Google Apps Script на webhook; код и демо-видео — в репозитории.</p>
     <div class="project-links">
       <a class="btn btn--small" href="https://github.com/igoryaleksandr3-hub/portfolio/tree/main/projects/telegram-smart-tasks" target="_blank" rel="noopener noreferrer">Код</a>
       <a class="btn btn--small btn--ghost" href="https://script.google.com/macros/s/AKfycbxmPFAlUnDG5sL-E-o5ihS4-Pd3nK0pkgQSzbvdLZlOIM7Ju0EkrDYeMxWqugogKV7e2A/exec" target="_blank" rel="noopener noreferrer">Открыть Web App</a>
@@ -288,7 +296,7 @@
                 <span class="project-num">05</span>
               </div>
               <h3>MovieMatch</h3>
-              <p>Streamlit-приложение, которое подбирает фильмы по настроению и компании через TMDB API. Пользователь выбирает жанры, минимальный рейтинг, год, длительность и язык, а MovieMatch запрашивает реальные фильмы, сортирует их и показывает постеры, рейтинг, описание и трейлер. Есть режим «Удиви меня» со случайными фильтрами.</p>
+              <p>Streamlit-приложение для подбора фильмов через TMDB API: пользователь выбирает настроение, компанию, минимальный рейтинг, год, длительность и язык, а MovieMatch запрашивает реальные фильмы и сортирует их по собственной формуле (рейтинг, число голосов, свежесть). Показывает постеры, рейтинг, описание, трейлер, объясняет, почему фильм подошёл, и позволяет добавлять его в избранное. Есть режим «Удиви меня» со случайными фильтрами.</p>
               <ul class="tags" aria-label="Технологии">
                 <li>Python</li>
                 <li>Streamlit</li>
@@ -298,8 +306,8 @@
                 <li>python-dotenv</li>
               </ul>
               <div class="project-meta">
-                <p><strong>Чему научился:</strong> отправлять запросы к внешнему API, разбирать JSON, скрывать токен в .env и обрабатывать ошибки сети.</p>
-                <p><strong>Мой вклад:</strong> доработал фильтры и сортировку, проверил обработку ошибок и режим «Удиви меня».</p>
+                <p><strong>Чему научился:</strong> отправлять GET-запросы к внешнему API, разбирать JSON, скрывать токен в .env, обрабатывать ошибки сети и коды 401/429, кэшировать ответы через st.cache_data.</p>
+                <p><strong>Мой вклад:</strong> добавил новые настроения, фильтры по длительности, языку и нескольким жанрам, избранное, трейлеры, объяснение «почему подходит», режим «Удиви меня» и сортировку по формуле; проверил обработку ошибок.</p>
               </div>
               <p class="project-note">Приложение на Streamlit не запускается на GitHub Pages — код и инструкция запуска есть в репозитории.</p>
               <div class="project-links">

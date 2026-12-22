@@ -14,39 +14,52 @@ Portfolio 2.0 — мой личный сайт-портфолио, собран�
 ## Мои проекты
 
 1. **Мой первый сайт** — первая личная страница «Сайт для меня»: HTML, CSS, JavaScript,
-   переключение темы с сохранением в `localStorage`, кнопка «Творения» и пасхалка.
+   переключение светлой и тёмной темы с сохранением выбора в `localStorage`,
+   кнопка «Творения» с плавной прокруткой и пасхалка — пять кликов по имени.
    Код: https://github.com/igoryaleksandr3-hub/portfolio
 
-2. **Flappy Bird+ Deluxe** — браузерная игра на JavaScript и Canvas API: прыжки,
-   препятствия, монеты, случайные события, рост сложности и сохранение рекорда
-   в `localStorage`.
+2. **Flappy Bird+ Deluxe** — браузерная аркада на JavaScript и Canvas API
+   с игровым циклом на `requestAnimationFrame`: прыжки и пикирование, трубы, монеты,
+   случайные события (дождь, ветер, ускорение, замедление, «золотая лихорадка»,
+   удвоение очков), рост сложности, смена палитры и сохранение рекорда в `localStorage`.
    Код: https://github.com/igoryaleksandr3-hub/portfolio/tree/main/projects/flappy-bird  
    Демо: https://igoryaleksandr3-hub.github.io/portfolio/projects/flappy-bird/
 
 3. **Habit RPG** — трекер привычек в стиле RPG: опыт, уровни, дерево навыков,
-   ежедневные, еженедельные и ежемесячные квесты, стрики и сохранение прогресса
-   в `localStorage` и JSON.
+   ежедневные, еженедельные и ежемесячные квесты, фильтры, настройки и хардкорный
+   режим со штрафом XP за пропущенные привычки. Прогресс сохраняется в `localStorage`
+   в формате JSON.
    Код: https://github.com/igoryaleksandr3-hub/portfolio/tree/main/projects/habit-rpg  
    Демо: https://igoryaleksandr3-hub.github.io/portfolio/projects/habit-rpg/
 
 4. **Telegram Smart Tasks / Smart Tracker** — трекер привычек с веб-интерфейсом
-   и Telegram-ботом. Пользователь добавляет привычки, отмечает выполнение, видит
-   статистику за 7 дней и серию 🔥 Streak. Данные хранятся в Google Sheets.
+   на Google Apps Script и Telegram-ботом на webhook. Бот понимает команды `/start`,
+   `/list`, `/add`, `/done` и `/ai`; доступны статистика за 7 дней, серия 🔥 Streak
+   и защита от повторной обработки обновлений. Данные хранятся в Google Sheets,
+   токен — в Script Properties.
    Код: https://github.com/igoryaleksandr3-hub/portfolio/tree/main/projects/telegram-smart-tasks  
    Web App: https://script.google.com/macros/s/AKfycbxmPFAlUnDG5sL-E-o5ihS4-Pd3nK0pkgQSzbvdLZlOIM7Ju0EkrDYeMxWqugogKV7e2A/exec  
    Демо-видео: https://github.com/igoryaleksandr3-hub/portfolio/blob/main/projects/telegram-smart-tasks/demo.mp4
 
 5. **MovieMatch** — Streamlit-приложение для подбора фильмов через TMDB API.
-   Есть фильтры по настроению, компании, рейтингу, году, длительности и языку,
-   режим «Удиви меня», избранное, трейлеры и сортировка рекомендаций.
+   Фильтры по настроению, компании, рейтингу, году, длительности и языку, режим
+   «Удиви меня», избранное, трейлеры, объяснение «почему подходит» и сортировка
+   по формуле (рейтинг, число голосов, свежесть).
    Код: https://github.com/igoryaleksandr3-hub/portfolio/tree/main/projects/moviematch
 
 ## Технологии
 
-- **Frontend:** HTML5, CSS3, JavaScript, Canvas API, DOM, события, `localStorage`, JSON.
-- **Python:** Python 3, Streamlit, `requests`, REST API (TMDB), `python-dotenv`.
-- **Автоматизация:** Google Apps Script, Google Sheets, Telegram Bot API, HTTP.
-- **Инструменты:** Git, GitHub, GitHub Pages, VS Code, AI-помощники в разработке.
+- **Frontend:** HTML5, CSS3 (Flexbox, Grid, CSS-переменные, медиазапросы), адаптивная
+  вёрстка, JavaScript, Canvas API, `requestAnimationFrame`, DOM, события, `localStorage`,
+  JSON, основы доступности (ARIA, `focus-visible`, `prefers-reduced-motion`).
+- **Python:** Python 3, Streamlit (`session_state`, `cache_data`), `requests`,
+  REST API (TMDB), JSON, обработка ошибок HTTP (401/429), `python-dotenv`.
+- **Данные и ML (базово):** `pandas`, `scikit-learn` (`LinearRegression`), `matplotlib` —
+  учебный мини-эксперимент `regression_demo.py`.
+- **Автоматизация:** Google Apps Script (Web App, `doGet`/`doPost`), Google Sheets,
+  `PropertiesService`, `UrlFetchApp`, Telegram Bot API (webhook, команды).
+- **Инструменты:** Git, GitHub, GitHub Pages, VS Code, AI-помощники в разработке,
+  Markdown и README, `.env` и `.gitignore`.
 
 ## Структура проекта
 
